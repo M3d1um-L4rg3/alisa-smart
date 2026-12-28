@@ -598,7 +598,8 @@ export default async function handler(req, res) {
   try {
     await handleRequest(req, res);
   } catch (error) {
-    const secrets = [process.env.GEMINI_API_KEY, process.env.SERPER_API_KEY];
+    const { geminiApiKey, serperApiKey } = loadConfig();
+    const secrets = [geminiApiKey, serperApiKey];
     console.error(
       "[alice] unexpected error:",
       redactSecrets(error?.message || String(error), secrets)
