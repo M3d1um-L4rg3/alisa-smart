@@ -1,0 +1,27 @@
+{
+  "name": "alisa-smart-ultra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alisa Smart Ultra — интеллектуальный голосовой ассистент для Яндекс Станции на базе Gemini и Serper",
+  "type": "module",
+  "main": "api/alice.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "start": "node scripts/dev.js",
+    "test": "node --test tests/",
+    "check": "node scripts/check-webhook.js",
+    "syntax": "node --check api/alice.js && node --check api/health.js && node --check lib/config.js && node --check lib/calculator.js && node --check lib/http.js && node --check lib/errors.js && node --check lib/prompt.js && node --check lib/search-intent.js && node --check lib/serper.js && node --check lib/gemini.js && node --check lib/memory.js && node --check lib/state.js && node --check lib/tts.js && node --check lib/alice-protocol.js && node --check lib/rate-limit.js && node --check lib/request-guard.js"
+  },
+  "keywords": [
+    "alice",
+    "yandex-dialogs",
+    "gemini",
+    "serper",
+    "vercel",
+    "voice-assistant"
+  ],
+  "license": "MIT"
+}
