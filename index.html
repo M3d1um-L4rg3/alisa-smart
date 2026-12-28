@@ -1,11 +1,1423 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Alice Ultra</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070912" />
+  <meta name="description" content="Alisa Smart Ultra — интеллектуальный голосовой ассистент для Яндекс Станции на базе Google Gemini и Serper. Статус сервера, модель и интеграции в реальном времени." />
+  <title>Alisa Smart Ultra — умный голосовой ассистент</title>
+  <style>
+    :root {
+      --bg: #05060f;
+      --bg-soft: #0a0c1b;
+      --panel: rgba(17, 20, 40, 0.72);
+      --panel-solid: #101327;
+      --line: rgba(139, 92, 246, 0.22);
+      --line-strong: rgba(139, 92, 246, 0.45);
+      --text: #eef0ff;
+      --muted: #9aa3c7;
+      --dim: #6b7399;
+      --violet: #8b5cf6;
+      --violet-soft: #a78bfa;
+      --blue: #38bdf8;
+      --cyan: #22d3ee;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #fb7185;
+      --radius: 20px;
+      --radius-sm: 14px;
+      --mono: "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --shadow: 0 24px 70px rgba(3, 4, 15, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(900px 600px at 12% -10%, rgba(139, 92, 246, 0.22), transparent 60%),
+        radial-gradient(800px 600px at 105% 10%, rgba(56, 189, 248, 0.18), transparent 62%),
+        radial-gradient(700px 500px at 50% 110%, rgba(34, 211, 238, 0.10), transparent 65%),
+        linear-gradient(180deg, #05060f 0%, #070912 45%, #05060f 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        linear-gradient(rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 80%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    .container {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    /* ---------------------------------------------------------------- header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(5, 6, 15, 0.72);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.14);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.95), rgba(56, 189, 248, 0.85));
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.45);
+    }
+
+    .brand-mark svg { width: 22px; height: 22px; }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-name span {
+      background: linear-gradient(90deg, var(--violet-soft), var(--blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a { transition: color 0.2s ease; }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(139, 92, 246, 0.08);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      border-color: var(--violet-soft);
+      background: rgba(139, 92, 246, 0.16);
+    }
+
+    /* ------------------------------------------------------------------ hero */
+    .hero {
+      position: relative;
+      padding: clamp(64px, 9vw, 118px) 0 clamp(48px, 6vw, 84px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(56, 189, 248, 0.07);
+      color: #bfe8ff;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+    }
+
+    .hero h1 {
+      margin: 22px 0 18px;
+      font-size: clamp(42px, 7.2vw, 84px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+    }
+
+    .gradient-text {
+      background: linear-gradient(100deg, #ffffff 0%, #c4b5fd 38%, #7dd3fc 72%, #ffffff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p.lead {
+      margin: 0 0 30px;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: clamp(16px, 1.7vw, 19px);
+    }
+
+    .hero p.lead strong { color: var(--text); font-weight: 600; }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active { transform: translateY(1px) scale(0.99); }
+
+    .btn-primary {
+      color: #0b0616;
+      background: linear-gradient(120deg, var(--violet), var(--blue));
+      box-shadow: 0 12px 34px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 44px rgba(56, 189, 248, 0.38);
+    }
+
+    .btn-ghost {
+      color: var(--text);
+      background: rgba(139, 92, 246, 0.06);
+      border-color: var(--line);
+    }
+
+    .btn-ghost:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      background: rgba(139, 92, 246, 0.12);
+    }
+
+    .btn[disabled] {
+      opacity: 0.55;
+      cursor: wait;
+      transform: none !important;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      color: var(--dim);
+      font-size: 13px;
+    }
+
+    .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .hero-meta b { color: var(--muted); font-weight: 600; }
+
+    /* ------------------------------------------------------------ status card */
+    .status-card {
+      position: relative;
+      padding: 22px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(155deg, rgba(139, 92, 246, 0.12), rgba(56, 189, 248, 0.045) 55%, rgba(5, 6, 15, 0.6));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .status-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 24px;
+      padding: 1px;
+      background: linear-gradient(130deg, rgba(139, 92, 246, 0.55), transparent 40%, rgba(56, 189, 248, 0.4));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .panel-title svg { width: 18px; height: 18px; color: var(--blue); }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.1);
+      color: #86efac;
+    }
+
+    .live-badge.offline {
+      border-color: rgba(251, 113, 133, 0.35);
+      background: rgba(251, 113, 133, 0.1);
+      color: #fda4af;
+    }
+
+    .live-badge.checking {
+      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.08);
+      color: #fcd34d;
+    }
+
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(5, 6, 15, 0.45);
+      min-width: 0;
+    }
+
+    .stat-label {
+      display: block;
+      color: var(--dim);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-value .code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #c4b5fd;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--dim);
+    }
+
+    .status-dot.ok { background: var(--ok); box-shadow: 0 0 10px rgba(52, 211, 153, 0.8); }
+    .status-dot.warn { background: var(--warn); box-shadow: 0 0 10px rgba(251, 191, 36, 0.7); }
+    .status-dot.bad { background: var(--bad); box-shadow: 0 0 10px rgba(251, 113, 133, 0.8); }
+    .status-dot.info { background: var(--blue); box-shadow: 0 0 10px rgba(56, 189, 248, 0.8); }
+
+    .webhook-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      background: rgba(56, 189, 248, 0.045);
+    }
+
+    .webhook-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .webhook-url {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .webhook-url code {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #bfe8ff;
+      background: rgba(3, 4, 15, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:hover { background: rgba(139, 92, 246, 0.24); border-color: var(--line-strong); }
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    .status-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: rgba(139, 92, 246, 0.09);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .mini-btn:hover { background: rgba(139, 92, 246, 0.2); border-color: var(--line-strong); transform: translateY(-1px); }
+
+    .console {
+      margin-top: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(2, 3, 10, 0.72);
+      padding: 12px 14px;
+      min-height: 92px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .console .ok { color: #86efac; }
+    .console .err { color: #fda4af; }
+    .console .muted { color: var(--dim); }
+    .console .hl { color: #c4b5fd; }
+
+    /* ----------------------------------------------------------------- section */
+    section { padding: clamp(48px, 7vw, 88px) 0; position: relative; }
+
+    .section-head {
+      max-width: 720px;
+      margin-bottom: clamp(28px, 4vw, 46px);
+    }
+
+    .section-kicker {
+      display: inline-block;
+      color: var(--violet-soft);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4.2vw, 44px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+    }
+
+    .section-text {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 640px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .feature {
+      position: relative;
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: linear-gradient(160deg, rgba(139, 92, 246, 0.08), rgba(56, 189, 248, 0.025));
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .feature:hover {
+      transform: translateY(-4px);
+      border-color: var(--line-strong);
+    }
+
+    .feature::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      right: -60px;
+      top: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(56, 189, 248, 0.16));
+      border: 1px solid var(--line);
+      color: var(--violet-soft);
+    }
+
+    .feature-icon svg { width: 22px; height: 22px; }
+
+    .feature h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    /* -------------------------------------------------------------- flow / steps */
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      counter-reset: step;
+    }
+
+    .flow-step {
+      position: relative;
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+    }
+
+    .flow-step::before {
+      counter-increment: step;
+      content: "0" counter(step);
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 7px;
+      padding: 4px 8px;
+      margin-bottom: 14px;
+    }
+
+    .flow-step h3 { margin: 0 0 8px; font-size: 16px; }
+    .flow-step p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+    /* ---------------------------------------------------------------- setup */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .setup-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: setup;
+    }
+
+    .setup-list li {
+      counter-increment: setup;
+      position: relative;
+      padding: 0 0 26px 54px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .setup-list li::before {
+      content: counter(setup);
+      position: absolute;
+      left: 0;
+      top: -2px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #0b0616;
+      background: linear-gradient(135deg, var(--violet-soft), var(--blue));
+    }
+
+    .setup-list li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 36px;
+      bottom: 4px;
+      width: 1px;
+      background: linear-gradient(rgba(139, 92, 246, 0.45), transparent);
+    }
+
+    .setup-list b { color: var(--text); font-weight: 600; }
+
+    .code-card {
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #080a17;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .code-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(139, 92, 246, 0.06);
+    }
+
+    .code-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .code-dot:nth-child(1) { background: #fb7185; }
+    .code-dot:nth-child(2) { background: #fbbf24; }
+    .code-dot:nth-child(3) { background: #34d399; }
+
+    .code-card-head span {
+      margin-left: 6px;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+    }
+
+    .code-card pre {
+      margin: 0;
+      padding: 18px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: #c9d2f0;
+    }
+
+    .code-card .k { color: #c4b5fd; }
+    .code-card .s { color: #86efac; }
+    .code-card .c { color: #5d6690; }
+
+    .note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      background: rgba(251, 191, 36, 0.06);
+      color: #fcd34d;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    /* ----------------------------------------------------------------- footer */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 34px 0 46px;
+      color: var(--dim);
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--text); }
+
+    .footer-version {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(139, 92, 246, 0.07);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--violet-soft);
+    }
+
+    /* ------------------------------------------------------------ responsive */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .status-card { max-width: 620px; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .setup-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .container { width: calc(100% - 28px); }
+      .nav-links { display: none; }
+      .nav { justify-content: space-between; }
+      .brand-name { font-size: 15px; }
+      .hero { padding-top: 46px; }
+      .hero h1 { font-size: clamp(38px, 13vw, 60px); }
+      .hero-actions .btn { flex: 1 1 auto; }
+      .status-grid { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .webhook-url { flex-direction: column; align-items: stretch; }
+      .icon-btn { width: 100%; height: 36px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
 <body>
-    <h1>Alice Ultra</h1>
-    <p>Server is online!</p>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="Alisa Smart Ultra — на главную">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4" />
+            <path d="M12 18v4" />
+            <path d="M4.9 4.9l2.8 2.8" />
+            <path d="M16.3 16.3l2.8 2.8" />
+            <path d="M2 12h4" />
+            <path d="M18 12h4" />
+            <path d="M4.9 19.1l2.8-2.8" />
+            <path d="M16.3 7.7l2.8-2.8" />
+            <circle cx="12" cy="12" r="3" fill="#fff" stroke="none" />
+          </svg>
+        </span>
+        <span class="brand-name">Alisa <span>Smart Ultra</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Разделы страницы">
+        <a href="#features">Возможности</a>
+        <a href="#how">Как работает</a>
+        <a href="#setup">Подключение</a>
+      </nav>
+
+      <a class="nav-cta" href="https://github.com/M3d1um-L4rg3/alisa-smart" target="_blank" rel="noopener noreferrer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" />
+        </svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================================================================ HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow"><span class="dot"></span> Голосовой ассистент нового поколения</span>
+
+          <h1>Alisa Smart<br /><span class="gradient-text">Ultra</span></h1>
+
+          <p class="lead">
+            Умный навык для <strong>Яндекс Станции Мини 3</strong>: отвечает на сложные вопросы,
+            объясняет школьные темы, решает задачи, помогает с кодом и находит свежую информацию
+            в интернете — голосом, за несколько секунд.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="check-webhook" type="button">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 2 4.5 13.5H11l-1 8.5L18.5 10.5H12l1-8.5Z" />
+              </svg>
+              Проверить webhook
+            </button>
+            <a class="btn btn-ghost" href="#setup">
+              Как подключить
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <span><b>Gemini 3.8 Flash</b> в основе</span>
+            <span><b>4,5 секунды</b> лимит ответа</span>
+            <span><b>24/7</b> на Vercel</span>
+          </div>
+        </div>
+
+        <!-- Real-time status panel -->
+        <aside class="status-card" aria-label="Состояние сервера и интеграций">
+          <div class="panel-head">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12h4l2-7 4 14 2-7h6" />
+              </svg>
+              Статус в реальном времени
+            </div>
+            <span class="live-badge checking" id="server-badge">
+              <span class="pulse"></span>
+              <span id="server-badge-text">Проверяю…</span>
+            </span>
+          </div>
+
+          <div class="status-grid">
+            <div class="stat">
+              <span class="stat-label">Сервер</span>
+              <span class="stat-value"><span class="status-dot" id="dot-server"></span><span id="value-server">—</span></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Модель Gemini</span>
+              <span class="stat-value"><span class="status-dot info" id="dot-model"></span><span class="code" id="value-model">—</span></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Ключ Gemini</span>
+              <span class="stat-value"><span class="status-dot" id="dot-gemini"></span><span id="value-gemini">—</span></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Ключ Serper</span>
+              <span class="stat-value"><span class="status-dot" id="dot-serper"></span><span id="value-serper">—</span></span>
+            </div>
+          </div>
+
+          <div class="webhook-row">
+            <span class="webhook-label">Webhook Яндекс Диалогов</span>
+            <div class="webhook-url">
+              <code id="webhook-url">https://alisa-smart-ultra.vercel.app/api/alice</code>
+              <button class="icon-btn" id="copy-url" type="button" aria-label="Скопировать адрес webhook" title="Скопировать">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="12" height="12" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </button>
+            </div>
+            <div class="status-actions">
+              <button class="mini-btn" id="deep-check" type="button">Проверить интеграции</button>
+              <button class="mini-btn" id="health-refresh" type="button">Обновить статус</button>
+            </div>
+          </div>
+
+          <div class="console" id="console" role="status" aria-live="polite">
+            <span class="muted">// Здесь появится результат реальной проверки webhook.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ FEATURES -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Возможности</span>
+          <h2 class="section-title">Умный собеседник, а не голосовая шпаргалка</h2>
+          <p class="section-text">
+            Модель понимает контекст разговора, удерживает нить беседы и умеет честно говорить
+            «не знаю». Ответы специально адаптированы под голосовое общение.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0-6 6c0 2.2 1.2 3.7 2.4 4.8.6.6.6 1.2.6 2.2h6c0-1 0-1.6.6-2.2C16.8 12.7 18 11.2 18 9a6 6 0 0 0-6-6Z" />
+                <path d="M9.5 20h5" />
+                <path d="M10 22h4" />
+              </svg>
+            </div>
+            <h3>Сложные вопросы и логика</h3>
+            <p>Рассуждает шаг за шагом, объясняет причинно-следственные связи и не выдумывает факты.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 5h6" />
+                <path d="M8 3v6" />
+                <path d="M4 16h5" />
+                <path d="M4 20h6" />
+                <path d="M15 4l5 16" />
+                <path d="M20 4l-5 16" />
+              </svg>
+            </div>
+            <h3>Математика и задачи</h3>
+            <p>Решает примеры и текстовые задачи, проверяет результат и называет ответ словами.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m8 8-5 4 5 4" />
+                <path d="m16 8 5 4-5 4" />
+                <path d="m13 5-2 14" />
+              </svg>
+            </div>
+            <h3>Помощь с кодом</h3>
+            <p>Объясняет ошибки, алгоритмы и подходы. Голосом — коротко, без длинных листингов.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 8.5 12 4l10 4.5L12 13 2 8.5Z" />
+                <path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5" />
+                <path d="M22 9v5" />
+              </svg>
+            </div>
+            <h3>Школьные темы</h3>
+            <p>Объясняет физику, химию, биологию и другие предметы простыми словами и с примерами.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+                <path d="M11 8v6" />
+                <path d="M8 11h6" />
+              </svg>
+            </div>
+            <h3>Актуальный поиск</h3>
+            <p>Новости, погода, курсы, цены и версии программ. Поиск включается только когда нужен.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="12" cy="6" rx="8" ry="3" />
+                <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" />
+                <path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+              </svg>
+            </div>
+            <h3>Память по команде</h3>
+            <p>«Запомни это», «Что ты помнишь?», «Забудь это» и «Очисти память» — ничего лишнего не сохраняется.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ HOW -->
+    <section id="how">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Как работает</span>
+          <h2 class="section-title">От голоса до ответа — меньше четырёх секунд</h2>
+          <p class="section-text">
+            Вебхук укладывается в жёсткий лимит Яндекс Диалогов благодаря строгому бюджету времени
+            и аккуратному использованию внешних API.
+          </p>
+        </div>
+
+        <div class="flow">
+          <div class="flow-step">
+            <h3>Алиса слышит вопрос</h3>
+            <p>Яндекс Диалоги отправляют JSON на webhook. Проверяются подпись навыка, лимиты и длина запроса.</p>
+          </div>
+          <div class="flow-step">
+            <h3>Ассистент решает, нужен ли поиск</h3>
+            <p>Эвристика отличает свежие запросы (новости, погода, цены) от математики и объяснений.</p>
+          </div>
+          <div class="flow-step">
+            <h3>Gemini формирует ответ</h3>
+            <p>Модель получает контекст, память и результаты поиска. Фильтры безопасности остаются включёнными.</p>
+          </div>
+          <div class="flow-step">
+            <h3>Алиса озвучивает</h3>
+            <p>Текст очищается от Markdown, обрезается до 1024 символов и возвращается вместе с TTS.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== SETUP -->
+    <section id="setup">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Подключение</span>
+          <h2 class="section-title">Пять шагов до голосового ассистента</h2>
+          <p class="section-text">
+            Проект уже готов к развёртыванию на Vercel Hobby. Достаточно добавить два ключа и
+            создать приватный навык в консоли Яндекс Диалогов.
+          </p>
+        </div>
+
+        <div class="setup-grid">
+          <ol class="setup-list">
+            <li><b>Добавьте переменные окружения</b> в Vercel: <code>GEMINI_API_KEY</code> и <code>SERPER_API_KEY</code>. Ключи не попадают в код.</li>
+            <li><b>Убедитесь, что деплой прошёл</b>, а страница <code>/api/health</code> отвечает 200.</li>
+            <li><b>Создайте навык</b> на dialogs.yandex.ru и укажите backend: <code>https://alisa-smart-ultra.vercel.app/api/alice</code>.</li>
+            <li><b>Включите хранилище данных</b> в настройках навыка — оно нужно для контекста и памяти.</li>
+            <li><b>Опубликуйте приватный навык</b> и запустите его на станции: «Алиса, запусти навык Alisa Smart Ultra».</li>
+          </ol>
+
+          <div>
+            <div class="code-card">
+              <div class="code-card-head">
+                <span class="code-dot"></span>
+                <span class="code-dot"></span>
+                <span class="code-dot"></span>
+                <span>vercel — environment variables</span>
+              </div>
+              <pre><span class="c"># Settings → Environment Variables</span>
+<span class="k">GEMINI_API_KEY</span>  <span class="s">=•••••••••••••••••••••••••</span>
+<span class="k">SERPER_API_KEY</span>  <span class="s">=•••••••••••••••••••••••••</span>
+
+<span class="c"># опционально</span>
+<span class="k">GEMINI_MODEL</span>          <span class="s">=gemini-3.8-flash</span>
+<span class="k">GEMINI_THINKING_LEVEL</span> <span class="s">=low</span>
+<span class="k">RATE_LIMIT_PER_MINUTE</span><span class="s">=30</span></pre>
+            </div>
+            <div class="note">
+              Приватный навык виден только тестовым пользователям. Не добавляйте в код ключи,
+              токены и персональные данные — они хранятся только в переменных окружения Vercel.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        © 2026 Alisa Smart Ultra. Независимый проект, не является официальным навыком Яндекса.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/M3d1um-L4rg3/alisa-smart" target="_blank" rel="noopener noreferrer">Исходный код</a>
+        <a href="https://yandex.ru/dev/dialogs/alice/doc/ru/request" target="_blank" rel="noopener noreferrer">Протокол Диалогов</a>
+        <a href="https://aistudio.google.com/docs/models" target="_blank" rel="noopener noreferrer">Модели Gemini</a>
+      </div>
+      <span class="footer-version">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 3" />
+        </svg>
+        v<span id="version">1.0.0</span>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var WEBHOOK_URL = "https://alisa-smart-ultra.vercel.app/api/alice";
+      var $ = function (id) { return document.getElementById(id); };
+
+      var els = {
+        serverBadge: $("server-badge"),
+        serverBadgeText: $("server-badge-text"),
+        dotServer: $("dot-server"),
+        valueServer: $("value-server"),
+        dotModel: $("dot-model"),
+        valueModel: $("value-model"),
+        dotGemini: $("dot-gemini"),
+        valueGemini: $("value-gemini"),
+        dotSerper: $("dot-serper"),
+        valueSerper: $("value-serper"),
+        console: $("console"),
+        webhookUrl: $("webhook-url"),
+        version: $("version"),
+        checkBtn: $("check-webhook"),
+        deepBtn: $("deep-check"),
+        refreshBtn: $("health-refresh"),
+        copyBtn: $("copy-url")
+      };
+
+      function setDot(el, state) {
+        if (!el) return;
+        el.className = "status-dot" + (state ? " " + state : "");
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function log(lines) {
+        var html = lines.map(function (line) {
+          if (typeof line === "string") return escapeHtml(line);
+          return '<span class="' + escapeHtml(line[0]) + '">' + escapeHtml(line[1]) + "</span>";
+        }).join("\n");
+        els.console.innerHTML = html;
+      }
+
+      function markOffline(reason) {
+        els.serverBadge.className = "live-badge offline";
+        els.serverBadgeText.textContent = "Недоступен";
+        setDot(els.dotServer, "bad");
+        els.valueServer.textContent = "Нет ответа";
+        log([
+          ["err", "Не удалось связаться с сервером."],
+          ["muted", reason || "Проверьте соединение и попробуйте ещё раз."]
+        ]);
+      }
+
+      function fetchWithTimeout(url, options, timeout) {
+        if (typeof AbortController === "undefined") {
+          return fetch(url, options);
+        }
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, timeout || 7000);
+        return fetch(url, Object.assign({}, options, { signal: controller.signal }))
+          .finally(function () { clearTimeout(timer); });
+      }
+
+      function renderHealth(data, latency) {
+        if (!data || !data.ok) {
+          markOffline("Сервер вернул ошибку. Попробуйте обновить статус.");
+          return;
+        }
+
+        els.serverBadge.className = "live-badge";
+        els.serverBadgeText.textContent = latency + " мс";
+        setDot(els.dotServer, "ok");
+        els.valueServer.textContent = "Онлайн" + (data.region ? " · " + data.region : "");
+
+        setDot(els.dotModel, "info");
+        els.valueModel.textContent = data.model || "gemini-3.8-flash";
+
+        var geminiConfigured = !!(data.integrations && data.integrations.gemini && data.integrations.gemini.configured);
+        var serperConfigured = !!(data.integrations && data.integrations.serper && data.integrations.serper.configured);
+
+        setDot(els.dotGemini, geminiConfigured ? "ok" : "warn");
+        els.valueGemini.textContent = geminiConfigured ? "Настроен" : "Не задан";
+
+        setDot(els.dotSerper, serperConfigured ? "ok" : "warn");
+        els.valueSerper.textContent = serperConfigured ? "Настроен" : "Не задан";
+
+        if (data.version) els.version.textContent = data.version;
+        if (data.webhook && data.webhook.path) {
+          var origin = location.protocol === "http:" || location.protocol === "https:"
+            ? location.origin
+            : WEBHOOK_URL.replace(/\/api\/alice$/, "");
+          els.webhookUrl.textContent = origin + data.webhook.path;
+        }
+
+        log([
+          ["ok", "GET /api/health → 200 OK · " + latency + " мс"],
+          ["hl", "модель: " + (data.model || "gemini-3.8-flash")],
+          ["muted", "Gemini: " + (geminiConfigured ? "ключ задан" : "ключ не задан") + " · Serper: " + (serperConfigured ? "ключ задан" : "ключ не задан")]
+        ]);
+      }
+
+      function loadHealth(silent) {
+        var started = Date.now();
+        if (!silent) {
+          els.serverBadge.className = "live-badge checking";
+          els.serverBadgeText.textContent = "Проверяю…";
+          log([["muted", "Проверяю доступность сервера…"]]);
+        }
+
+        return fetchWithTimeout("/api/health", { headers: { Accept: "application/json" } }, 7000)
+          .then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.json();
+          })
+          .then(function (data) {
+            renderHealth(data, Date.now() - started);
+          })
+          .catch(function (error) {
+            markOffline(error && error.name === "AbortError" ? "Превышено время ожидания ответа." : error && error.message);
+          });
+      }
+
+      function testWebhook() {
+        var started = Date.now();
+        els.checkBtn.disabled = true;
+        log([
+          ["hl", "POST /api/alice"],
+          ["muted", "Отправляю тестовый запрос в формате Яндекс Диалогов…"]
+        ]);
+
+        var payload = {
+          meta: { locale: "ru-RU", timezone: "Europe/Moscow", interfaces: { screen: {}, audio_player: {} } },
+          request: {
+            command: "проверка связи",
+            original_utterance: "Проверка связи",
+            type: "SimpleUtterance",
+            markup: { dangerous_context: false },
+            payload: {}
+          },
+          session: {
+            message_id: 0,
+            session_id: "web-" + Date.now(),
+            skill_id: "alisa-smart-ultra",
+            user_id: "web-check",
+            application: { application_id: "web-check" },
+            new: false
+          },
+          version: "1.0"
+        };
+
+        fetchWithTimeout("/api/alice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }, 10000)
+          .then(function (response) {
+            return response.text().then(function (text) {
+              return { ok: response.ok, status: response.status, text: text };
+            });
+          })
+          .then(function (result) {
+            var elapsed = Date.now() - started;
+            var parsed = null;
+            try { parsed = JSON.parse(result.text); } catch (e) { parsed = null; }
+
+            var lines = [
+              ["ok", "POST /api/alice → HTTP " + result.status + " · " + elapsed + " мс"]
+            ];
+
+            if (parsed && parsed.response && parsed.response.text) {
+              lines.push(["hl", "Ответ ассистента: «" + parsed.response.text + "»"]);
+              if (parsed.response.tts) {
+                lines.push(["muted", "TTS: " + parsed.response.tts.slice(0, 120)]);
+              }
+            } else {
+              lines.push(["err", "Неожиданный формат ответа."]);
+              lines.push(["muted", result.text.slice(0, 300)]);
+            }
+
+            if (!result.ok) {
+              lines.push(["err", "Webhook вернул ошибку. Проверьте деплой и переменные окружения."]);
+            } else {
+              lines.push(["ok", "Webhook доступен и отвечает по протоколу Диалогов."]);
+            }
+
+            log(lines);
+          })
+          .catch(function (error) {
+            markOffline(error && error.name === "AbortError" ? "Превышено время ожидания webhook." : error && error.message);
+          })
+          .finally(function () {
+            els.checkBtn.disabled = false;
+          });
+      }
+
+      function deepCheck() {
+        els.deepBtn.disabled = true;
+        log([
+          ["hl", "GET /api/health?deep=1"],
+          ["muted", "Проверяю ключи Gemini и Serper живыми запросами…"]
+        ]);
+
+        fetchWithTimeout("/api/health?deep=1", { headers: { Accept: "application/json" } }, 15000)
+          .then(function (response) { return response.json(); })
+          .then(function (data) {
+            var lines = [];
+            var gemini = data.checks && data.checks.gemini;
+            var serper = data.checks && data.checks.serper;
+
+            if (gemini) {
+              lines.push([
+                gemini.ok ? "ok" : "err",
+                "Gemini: " + (gemini.ok ? "работает" : "ошибка (" + (gemini.error || "unknown") + ")") +
+                  " · " + gemini.latencyMs + " мс"
+              ]);
+            }
+            if (serper) {
+              lines.push([
+                serper.ok ? "ok" : "err",
+                "Serper: " + (serper.ok ? "работает" : "ошибка (" + (serper.error || "unknown") + ")") +
+                  " · " + serper.latencyMs + " мс"
+              ]);
+            }
+            lines.push(["muted", "Проверка завершена в " + (data.responseTimeMs || 0) + " мс."]);
+            log(lines);
+          })
+          .catch(function (error) {
+            log([
+              ["err", "Проверка не удалась."],
+              ["muted", error && error.message ? error.message : "Неизвестная ошибка."]
+            ]);
+          })
+          .finally(function () {
+            els.deepBtn.disabled = false;
+          });
+      }
+
+      function copyUrl() {
+        var text = els.webhookUrl.textContent || WEBHOOK_URL;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            log([["ok", "Адрес webhook скопирован в буфер обмена."]]);
+          }).catch(function () { log([["err", "Не удалось скопировать адрес."]]); });
+        } else {
+          log([["err", "Браузер не поддерживает копирование в буфер."]]);
+        }
+      }
+
+      els.checkBtn.addEventListener("click", testWebhook);
+      els.deepBtn.addEventListener("click", deepCheck);
+      els.refreshBtn.addEventListener("click", function () { loadHealth(false); });
+      els.copyBtn.addEventListener("click", copyUrl);
+
+      loadHealth(true);
+    })();
+  </script>
 </body>
 </html>
